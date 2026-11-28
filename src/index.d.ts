@@ -1,5 +1,9 @@
 import { unified } from 'unified'
 import type { Plugin, Processor } from 'unified'
+import type { Options as FrontmatterOptions } from 'remark-frontmatter'
+import type { Options as GfmOptions } from 'remark-gfm'
+import type { Options as StringifyOptions } from 'remark-stringify'
+import type { Options as PrettierOptions } from 'prettier'
 import type { Root } from 'mdast'
 import type { VFile } from 'vfile'
 
@@ -11,9 +15,9 @@ export interface MarkdownFileInput {
 
 export interface RemarkParserOptions {
   /** Frontmatter syntaxes to recognize. Defaults to YAML and TOML. Set false to disable. */
-  frontmatter?: string[] | false
+  frontmatter?: FrontmatterOptions | false
   /** Enable GitHub Flavored Markdown. Defaults to true. */
-  gfm?: boolean | Record<string, unknown>
+  gfm?: boolean | GfmOptions
   /** Enable remark-directive. Defaults to true. */
   directives?: boolean
   /** Convert inline links and images to reference-style definitions. Defaults to true. */
@@ -21,13 +25,13 @@ export interface RemarkParserOptions {
   /** Renumber and order reference definitions. Defaults to true. */
   orderReferences?: boolean
   /** Validate local paths and heading fragments. Disabled by default. */
-  validateRelativeLinks?: boolean | Record<string, unknown>
+  validateRelativeLinks?: boolean
   /** Add remark-stringify. Defaults to true in the preset and processor. */
   stringify?: boolean
   /** Options passed to remark-stringify. */
-  stringifyOptions?: Record<string, unknown>
+  stringifyOptions?: StringifyOptions
   /** Enable unified-prettier. Defaults to false in the preset and true in createProcessor. */
-  prettier?: boolean | Record<string, unknown>
+  prettier?: boolean | PrettierOptions
 }
 
 export type MarkdownInput = string | MarkdownFileInput | VFile

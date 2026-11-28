@@ -122,21 +122,21 @@ Parses, transforms, stringifies, and formats Markdown. Returns a string.
 
 ## Options
 
-| Option                  | Default                                                | Description                                                                       |
-| ----------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| `frontmatter`           | `['yaml', 'toml']`                                     | Frontmatter formats to recognize, or `false` to disable.                          |
-| `gfm`                   | `true`                                                 | Enable GFM. Pass GFM options or `false`.                                          |
-| `directives`            | `true`                                                 | Enable generic directives.                                                        |
-| `references`            | `true`                                                 | Convert inline links and images into references.                                  |
-| `orderReferences`       | `true`                                                 | Renumber and order reference definitions.                                         |
-| `validateRelativeLinks` | `false`                                                | Validate relative files and heading fragments. Pass `true` or the plugin options. |
-| `stringify`             | `true` in `remarkParser`                               | Install `remark-stringify`.                                                       |
-| `stringifyOptions`      | —                                                      | Options passed to `remark-stringify`.                                             |
-| `prettier`              | `false` in `remarkParser`; `true` in `createProcessor` | Enable `unified-prettier`, or pass Prettier options.                              |
+| Option                  | Default                                                | Description                                              |
+| ----------------------- | ------------------------------------------------------ | -------------------------------------------------------- |
+| `frontmatter`           | `['yaml', 'toml']`                                     | Frontmatter formats to recognize, or `false` to disable. |
+| `gfm`                   | `true`                                                 | Enable GFM. Pass GFM options or `false`.                 |
+| `directives`            | `true`                                                 | Enable generic directives.                               |
+| `references`            | `true`                                                 | Convert inline links and images into references.         |
+| `orderReferences`       | `true`                                                 | Renumber and order reference definitions.                |
+| `validateRelativeLinks` | `false`                                                | Validate relative files and heading fragments.           |
+| `stringify`             | `true` in `remarkParser`                               | Install `remark-stringify`.                              |
+| `stringifyOptions`      | —                                                      | Options passed to `remark-stringify`.                    |
+| `prettier`              | `false` in `remarkParser`; `true` in `createProcessor` | Enable `unified-prettier`, or pass Prettier options.     |
 
 ### Relative-link validation
 
-Relative-link validation is deliberately opt-in. It checks local file paths and heading fragments, so it needs a file-backed VFile with a meaningful `path` and a working directory. It is not appropriate for arbitrary in-memory Markdown strings.
+Relative-link validation is deliberately opt-in. It checks local file paths and heading fragments, so it needs a file-backed VFile with a meaningful `path` and a working directory. It is not appropriate for arbitrary in-memory Markdown strings. The plugin takes no options; enable it with `validateRelativeLinks: true`.
 
 ```js
 import { readFile } from 'node:fs/promises'

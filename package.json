@@ -3,6 +3,13 @@
   "version": "0.1.0",
   "description": "An opinionated Markdown parser and formatter built on unified and remark.",
   "license": "MIT",
+  "author": "khulnasoft",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/khulnasoft/remark-parser.git"
+  },
+  "homepage": "https://github.com/khulnasoft/remark-parser#readme",
+  "bugs": "https://github.com/khulnasoft/remark-parser/issues",
   "type": "module",
   "sideEffects": false,
   "engines": {
@@ -20,11 +27,13 @@
     "src/",
     "README.md",
     "LICENSE",
-    "SECURITY.md"
+    "SECURITY.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/index.js && node --test",
+    "test:types": "tsd",
+    "check": "node --check src/index.js && node --test && tsd",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepack": "npm run check"
@@ -44,7 +53,9 @@
     "unified-prettier": "^2.0.1",
     "vfile": "^6.0.3"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "tsd": "^0.33.0"
+  },
   "keywords": [
     "markdown",
     "remark",

@@ -57,9 +57,7 @@ export function remarkParser(options = {}) {
   }
 
   if (validateRelativeLinks) {
-    const validationOptions =
-      validateRelativeLinks === true ? {} : validateRelativeLinks
-    this.use(remarkValidateRelativeLinks, validationOptions)
+    this.use(remarkValidateRelativeLinks)
   }
 
   if (stringify) {

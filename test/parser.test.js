@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
+import { VFile } from 'vfile'
 import {
   createParser,
   createProcessor,
@@ -59,4 +61,76 @@ test('createProcessor returns a compiler-enabled processor', () => {
 test('can format Markdown without Prettier when disabled', async () => {
   const output = await formatMarkdown('# Title', { prettier: false })
   assert.match(output, /^# Title/)
+})
+
+test('default formatting preserves TOML frontmatter, directives, and GFM', async () => {
+  const input = [
+    '+++',
+    'title = "Example"',
+    '+++',
+    '',
+    ':note[Read this]',
+    '',
+    '| A | B |',
+    '| - | - |',
+    '| 1 | 2 |',
+    '',
+  ].join('\n')
+  const output = await formatMarkdown(input)
+  assert.match(output, /^\+\+\+/m)
+  assert.match(output, /title = "Example"/)
+  assert.match(output, /:note\[Read this\]/)
+  assert.match(output, /\| A \| B \|/)
+})
+
+test('accepts VFile and file-like inputs', async () => {
+  const fromObject = await formatMarkdown(
+    { value: '# Hi', path: 'virtual.md' },
+    { prettier: false },
+  )
+  assert.match(fromObject, /# Hi/)
+
+  const fromVFile = await parseMarkdown(new VFile('# Hi'))
+  assert.equal(fromVFile.children[0].type, 'heading')
+})
+
+test('handles empty input and CRLF line endings', async () => {
+  const empty = await parseMarkdown('')
+  assert.equal(empty.children.length, 0)
+
+  const crlf = await parseMarkdown('# Title\r\n\r\nText.\r\n')
+  assert.equal(crlf.children[0].type, 'heading')
+  assert.equal(crlf.children[1].type, 'paragraph')
+})
+
+test('validateRelativeLinks reports missing files and headings', async () => {
+  const indexPath = fileURLToPath(
+    new URL('./fixtures/index.md', import.meta.url),
+  )
+  const processor = createProcessor({
+    validateRelativeLinks: true,
+    prettier: false,
+  })
+  const file = await processor.process({
+    path: indexPath,
+    value: [
+      '[ok](./target.md#section-one)',
+      '',
+      '[missing](./missing.md)',
+      '',
+      '[bad heading](#nope)',
+      '',
+      '[external](https://example.com)',
+      '',
+    ].join('\n'),
+  })
+
+  const rules = file.messages.map(
+    (message) => `${message.source}:${message.ruleId}`,
+  )
+  assert.ok(rules.includes('remark-validate-relative-links:missing-file'))
+  assert.ok(rules.includes('remark-validate-relative-links:missing-heading'))
+  // One message for the missing file, one for the missing `#nope` heading.
+  // The valid `./target.md#section-one` link and the external URL are ignored.
+  assert.equal(file.messages.length, 2)
 })
