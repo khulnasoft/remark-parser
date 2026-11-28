@@ -1,0 +1,59 @@
+{
+  "name": "remark-parser",
+  "version": "0.1.0",
+  "description": "An opinionated Markdown parser and formatter built on unified and remark.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/index.js && node --test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepack": "npm run check"
+  },
+  "dependencies": {
+    "@types/mdast": "^4.0.4",
+    "prettier": "^3.6.2",
+    "remark-directive": "^3.0.0",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-order-reference-links": "^1.0.2",
+    "remark-parse": "^11.0.0",
+    "remark-reference-links": "^7.0.0",
+    "remark-stringify": "^11.0.0",
+    "remark-validate-relative-links": "^1.0.2",
+    "unified": "^11.0.5",
+    "unified-prettier": "^2.0.1",
+    "vfile": "^6.0.3"
+  },
+  "devDependencies": {},
+  "keywords": [
+    "markdown",
+    "remark",
+    "unified",
+    "parser",
+    "frontmatter",
+    "gfm",
+    "directives",
+    "reference-links",
+    "prettier"
+  ]
+}
