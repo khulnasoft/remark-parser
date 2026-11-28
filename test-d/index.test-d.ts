@@ -6,6 +6,8 @@ import {
   createProcessor,
   formatMarkdown,
   parseMarkdown,
+  parseMarkdownSync,
+  processMarkdown,
   remarkParser,
 } from '../src/index.js'
 import type {
@@ -16,6 +18,8 @@ import type {
 import { VFile } from 'vfile'
 
 expectType<Promise<Root>>(parseMarkdown('# Hello'))
+expectType<Root>(parseMarkdownSync('# Hello'))
+expectType<Promise<VFile>>(processMarkdown('# Hello'))
 expectType<Promise<string>>(formatMarkdown('# Hello'))
 expectAssignable<Processor>(createParser())
 expectAssignable<Processor>(createProcessor())
@@ -32,6 +36,7 @@ const options: RemarkParserOptions = {
   stringify: true,
   stringifyOptions: { bullet: '-' },
   prettier: { printWidth: 100 },
+  plugins: [() => (tree) => tree, [() => (tree) => tree, { option: true }]],
 }
 expectAssignable<RemarkParserOptions>(options)
 

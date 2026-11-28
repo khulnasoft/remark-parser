@@ -6,6 +6,20 @@ An opinionated Markdown parser and formatter built on [`unified`](https://github
 
 ## Features
 
+| Feature               | Description                                                         |
+| --------------------- | ------------------------------------------------------------------- |
+| `parseMarkdown()`     | Asynchronous parsing into a transformed mdast tree.                 |
+| `parseMarkdownSync()` | Synchronous parsing and transforms.                                 |
+| `processMarkdown()`   | Returns the processed `VFile` with diagnostics in `file.messages`.  |
+| `formatMarkdown()`    | Parses, transforms, stringifies, and formats Markdown.              |
+| Custom plugins        | Supports unified plugins and `[plugin, ...params]` tuples.          |
+| VFile support         | Accepts strings, file-like objects, and `VFile`s; preserves paths.  |
+| Validation            | Optional relative-link checks run before reference-link conversion. |
+| TypeScript            | Expanded declarations and `tsd` type tests.                         |
+| CI                    | Node.js 20, 22, and 24.                                             |
+
+Syntax and transform coverage:
+
 - CommonMark parsing into an [mdast](https://github.com/syntax-tree/mdast) syntax tree.
 - YAML and TOML frontmatter.
 - GitHub Flavored Markdown: tables, task lists, footnotes, autolinks, and strikethrough.
@@ -116,27 +130,60 @@ Returns a complete processor with `remark-stringify`. Prettier formatting is ena
 
 Parses Markdown and runs enabled mdast transforms. Returns the transformed mdast root.
 
+### `parseMarkdownSync(value, options?)`
+
+Synchronous variant of `parseMarkdown`. Returns the transformed mdast root directly. Throws if a configured transform is asynchronous — the built-in plugins are all synchronous.
+
+### `processMarkdown(value, options?)`
+
+Runs the full parse/transform/stringify pipeline and resolves to the processed [`VFile`](https://github.com/vfile/vfile). The compiled Markdown is available via `String(file)`, and diagnostics (for example, relative-link warnings) are in `file.messages`. This is the best entry point when you need file metadata or messages rather than a plain string.
+
 ### `formatMarkdown(value, options?)`
 
 Parses, transforms, stringifies, and formats Markdown. Returns a string.
 
 ## Options
 
-| Option                  | Default                                                | Description                                              |
-| ----------------------- | ------------------------------------------------------ | -------------------------------------------------------- |
-| `frontmatter`           | `['yaml', 'toml']`                                     | Frontmatter formats to recognize, or `false` to disable. |
-| `gfm`                   | `true`                                                 | Enable GFM. Pass GFM options or `false`.                 |
-| `directives`            | `true`                                                 | Enable generic directives.                               |
-| `references`            | `true`                                                 | Convert inline links and images into references.         |
-| `orderReferences`       | `true`                                                 | Renumber and order reference definitions.                |
-| `validateRelativeLinks` | `false`                                                | Validate relative files and heading fragments.           |
-| `stringify`             | `true` in `remarkParser`                               | Install `remark-stringify`.                              |
-| `stringifyOptions`      | —                                                      | Options passed to `remark-stringify`.                    |
-| `prettier`              | `false` in `remarkParser`; `true` in `createProcessor` | Enable `unified-prettier`, or pass Prettier options.     |
+| Option                  | Default                                                | Description                                                                                              |
+| ----------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `frontmatter`           | `['yaml', 'toml']`                                     | Frontmatter formats to recognize, or `false` to disable.                                                 |
+| `gfm`                   | `true`                                                 | Enable GFM. Pass GFM options or `false`.                                                                 |
+| `directives`            | `true`                                                 | Enable generic directives.                                                                               |
+| `references`            | `true`                                                 | Convert inline links and images into references.                                                         |
+| `orderReferences`       | `true`                                                 | Renumber and order reference definitions.                                                                |
+| `validateRelativeLinks` | `false`                                                | Validate relative files and heading fragments.                                                           |
+| `stringify`             | `true` in `remarkParser`                               | Install `remark-stringify`.                                                                              |
+| `stringifyOptions`      | —                                                      | Options passed to `remark-stringify`.                                                                    |
+| `prettier`              | `false` in `remarkParser`; `true` in `createProcessor` | Enable `unified-prettier`, or pass Prettier options.                                                     |
+| `plugins`               | `[]`                                                   | Extra unified plugins applied after built-in transforms. Pass a plugin or a `[plugin, ...params]` tuple. |
+
+### Custom plugins
+
+Use the `plugins` option to run your own unified plugins after the built-in transforms. Entries are either a plugin or a `[plugin, ...params]` tuple:
+
+```js
+import { processMarkdown } from 'remark-parser'
+
+const appendSignature =
+  (signature = '— generated') =>
+  (tree) => {
+    tree.children.push({
+      type: 'paragraph',
+      children: [{ type: 'text', value: signature }],
+    })
+  }
+
+const file = await processMarkdown('# Hello', {
+  plugins: [[appendSignature, '— docs-bot']],
+})
+console.log(String(file))
+```
+
+Note that unified identifies plugins by function reference: registering the same plugin twice via `use()` reconfigures it rather than adding a second instance.
 
 ### Relative-link validation
 
-Relative-link validation is deliberately opt-in. It checks local file paths and heading fragments, so it needs a file-backed VFile with a meaningful `path` and a working directory. It is not appropriate for arbitrary in-memory Markdown strings. The plugin takes no options; enable it with `validateRelativeLinks: true`.
+Relative-link validation is deliberately opt-in. It checks local file paths and heading fragments, so it needs a file-backed VFile with a meaningful `path` and a working directory. It is not appropriate for arbitrary in-memory Markdown strings. Validation runs before inline links are converted to reference-style definitions, so it sees the original link targets. The plugin takes no options; enable it with `validateRelativeLinks: true`.
 
 ```js
 import { readFile } from 'node:fs/promises'

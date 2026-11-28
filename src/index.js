@@ -15,9 +15,11 @@ import { VFile } from 'vfile'
  *
  * The plugin order is intentional:
  * - parser and syntax extensions are registered first;
+ * - validation runs against the parsed mdast tree before reference
+ *   definitions are generated;
  * - reference conversion runs before reference ordering;
- * - validation runs against the transformed mdast tree;
- * - stringify and Prettier are compiler/output stages.
+ * - stringify and Prettier are compiler/output stages;
+ * - user-supplied plugins are appended last.
  *
  * @param {import('./index.js').RemarkParserOptions} options
  */
@@ -32,6 +34,7 @@ export function remarkParser(options = {}) {
     stringify = true,
     stringifyOptions,
     prettier = false,
+    plugins = [],
   } = options
 
   this.use(remarkParse)
@@ -48,6 +51,10 @@ export function remarkParser(options = {}) {
     this.use(remarkDirective)
   }
 
+  if (validateRelativeLinks) {
+    this.use(remarkValidateRelativeLinks)
+  }
+
   if (references) {
     this.use(remarkReferenceLinks)
   }
@@ -56,8 +63,9 @@ export function remarkParser(options = {}) {
     this.use(remarkOrderReferenceLinks)
   }
 
-  if (validateRelativeLinks) {
-    this.use(remarkValidateRelativeLinks)
+  for (const entry of plugins) {
+    const [plugin, ...params] = Array.isArray(entry) ? entry : [entry]
+    this.use(plugin, ...params)
   }
 
   if (stringify) {
@@ -116,6 +124,35 @@ export async function parseMarkdown(value, options = {}) {
   const tree = processor.parse(file)
   return /** @type {Promise<import('mdast').Root>} */ (
     processor.run(tree, file)
+  )
+}
+
+/**
+ * Parse Markdown and run enabled mdast transforms synchronously.
+ * Throws if any configured transform is asynchronous.
+ *
+ * @param {import('./index.js').MarkdownInput} value
+ * @param {import('./index.js').RemarkParserOptions} [options]
+ * @returns {import('mdast').Root}
+ */
+export function parseMarkdownSync(value, options = {}) {
+  const processor = createParser(options)
+  const file = new VFile(value)
+  const tree = processor.parse(file)
+  return /** @type {import('mdast').Root} */ (processor.runSync(tree, file))
+}
+
+/**
+ * Process Markdown through the full pipeline and return the VFile,
+ * including diagnostics in `file.messages`.
+ *
+ * @param {import('./index.js').MarkdownInput} value
+ * @param {import('./index.js').RemarkParserOptions} [options]
+ * @returns {Promise<import('vfile').VFile>}
+ */
+export function processMarkdown(value, options = {}) {
+  return /** @type {Promise<import('vfile').VFile>} */ (
+    createProcessor(options).process(value)
   )
 }
 

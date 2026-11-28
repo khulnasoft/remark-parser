@@ -7,6 +7,8 @@ import {
   createProcessor,
   formatMarkdown,
   parseMarkdown,
+  parseMarkdownSync,
+  processMarkdown,
 } from '../src/index.js'
 
 test('parses CommonMark headings and paragraphs', async () => {
@@ -133,4 +135,43 @@ test('validateRelativeLinks reports missing files and headings', async () => {
   // One message for the missing file, one for the missing `#nope` heading.
   // The valid `./target.md#section-one` link and the external URL are ignored.
   assert.equal(file.messages.length, 2)
+})
+
+test('parseMarkdownSync parses and transforms synchronously', () => {
+  const tree = parseMarkdownSync('# Sync\n\nA paragraph.')
+  assert.equal(tree.type, 'root')
+  assert.equal(tree.children[0].type, 'heading')
+})
+
+test('processMarkdown returns a VFile with diagnostics', async () => {
+  const indexPath = fileURLToPath(
+    new URL('./fixtures/index.md', import.meta.url),
+  )
+  const file = await processMarkdown(
+    { path: indexPath, value: '[broken](./missing.md)' },
+    { validateRelativeLinks: true, prettier: false },
+  )
+  assert.equal(file.path, indexPath)
+  assert.equal(file.messages.length, 1)
+  assert.equal(file.messages[0].ruleId, 'missing-file')
+  assert.match(String(file), /\[broken\]/)
+})
+
+test('supports custom plugins and parameter tuples', async () => {
+  const withSuffix =
+    (suffix = '!') =>
+    (tree) => {
+      tree.children[0].children[0].value += suffix
+    }
+  const withPrefix =
+    (prefix = '> ') =>
+    (tree) => {
+      tree.children[0].children[0].value =
+        prefix + tree.children[0].children[0].value
+    }
+
+  const tree = await parseMarkdown('hello', {
+    plugins: [withSuffix, [withPrefix, '? ']],
+  })
+  assert.equal(tree.children[0].children[0].value, '? hello!')
 })

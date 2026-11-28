@@ -32,6 +32,12 @@ export interface RemarkParserOptions {
   stringifyOptions?: StringifyOptions
   /** Enable unified-prettier. Defaults to false in the preset and true in createProcessor. */
   prettier?: boolean | PrettierOptions
+  /**
+   * Additional unified plugins applied after the built-in transforms and
+   * before the compiler stages. Pass a plugin, or a `[plugin, ...params]`
+   * tuple to configure it.
+   */
+  plugins?: ReadonlyArray<Plugin | [Plugin, ...unknown[]]>
 }
 
 export type MarkdownInput = string | MarkdownFileInput | VFile
@@ -47,6 +53,16 @@ export function parseMarkdown(
   value: MarkdownInput,
   options?: RemarkParserOptions,
 ): Promise<Root>
+/** Parse Markdown and run enabled mdast transforms synchronously. */
+export function parseMarkdownSync(
+  value: MarkdownInput,
+  options?: RemarkParserOptions,
+): Root
+/** Process Markdown and return the resulting VFile with diagnostics. */
+export function processMarkdown(
+  value: MarkdownInput,
+  options?: RemarkParserOptions,
+): Promise<VFile>
 /** Format Markdown using the configured processor. */
 export function formatMarkdown(
   value: MarkdownInput,
